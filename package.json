@@ -1,0 +1,12 @@
+{
+  "name": "river-raid-js",
+  "version": "1.0.0",
+  "description": "Atari 2600 River Raid (1982) authentic HTML5 + JavaScript port verified against baserom.a26",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "generate": "node scripts/generate-rom-data.js",
+    "check": "node scripts/smoke-check.js",
+    "verify": "node scripts/verify-rom.js"
+  }
+}

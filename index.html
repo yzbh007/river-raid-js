@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>River Raid (Atari 2600, 1982) — Authentic HTML5 + JS Port</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-block">
+        <span class="badge-system">ATARI 2600 VCS · CX2600</span>
+        <h1><span data-i18n="title">RIVER RAID</span> <span class="year-tag">1982</span></h1>
+        <p class="subtitle" data-i18n="subtitle">Carol Shaw / Activision — Verified Native JavaScript Port</p>
+      </div>
+      <div class="header-actions">
+        <div id="banner-hint" class="mission-banner" role="status" aria-live="polite">
+          Attract / Game Over — Press R (or click Game Reset) to start a new mission!
+        </div>
+        <button id="btn-lang" type="button" class="lang-toggle" aria-label="Switch Language">
+          EN / 中文
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Center Television Screen & Console Deck -->
+      <section class="tv-column" aria-label="Game Screen and Console Switches">
+        <div id="screen-frame" class="tv-bezel crt-scanlines">
+          <canvas id="game-canvas" width="160" height="199" aria-label="River Raid Game Display"></canvas>
+        </div>
+
+        <!-- Atari 2600 Console Switches -->
+        <div class="console-switches" role="toolbar" aria-label="Atari 2600 Console Switches">
+          <button id="btn-reset" type="button" class="switch-btn primary-switch" data-i18n="btnReset">
+            Game Reset / Start (R)
+          </button>
+          <button id="btn-select" type="button" class="switch-btn" data-i18n="btnSelect">
+            Game Select 1P/2P (G)
+          </button>
+          <button id="btn-lives-mode" type="button" class="switch-btn" aria-pressed="false">
+            Lives: 3 (Original) (L)
+          </button>
+          <button id="btn-difficulty" type="button" class="switch-btn" aria-pressed="false">
+            Difficulty: B (Guided)
+          </button>
+          <button id="btn-tv-type" type="button" class="switch-btn" aria-pressed="false">
+            TV Type: Color
+          </button>
+          <button id="btn-pause" type="button" class="switch-btn" aria-pressed="false">
+            Pause (P)
+          </button>
+          <button id="btn-mute" type="button" class="switch-btn" aria-pressed="false">
+            Audio: On (M)
+          </button>
+          <button id="btn-crt" type="button" class="switch-btn" aria-pressed="true">
+            CRT Scanlines: On
+          </button>
+          <button id="btn-fullscreen" type="button" class="switch-btn" aria-pressed="false">
+            Fullscreen (X)
+          </button>
+          <button id="btn-touchpad" type="button" class="switch-btn" aria-pressed="false">
+            On-Screen Pad: Off
+          </button>
+        </div>
+
+        <!-- Optional Mobile / Touch Flight Controls (Hidden by default) -->
+        <div id="touch-deck" class="touch-deck" aria-label="Touch Flight Controls" hidden>
+          <div class="dpad-cluster">
+            <button type="button" class="touch-btn dpad-up" data-touch-control="up" aria-label="Accelerate (Up)">▲</button>
+            <div class="dpad-mid-row">
+              <button type="button" class="touch-btn dpad-left" data-touch-control="left" aria-label="Bank Left">◀</button>
+              <button type="button" class="touch-btn dpad-right" data-touch-control="right" aria-label="Bank Right">▶</button>
+            </div>
+            <button type="button" class="touch-btn dpad-down" data-touch-control="down" aria-label="Decelerate (Down)">▼</button>
+          </div>
+          <div class="fire-cluster">
+            <button type="button" class="touch-btn fire-btn" data-touch-control="fire" aria-label="Fire Missile" data-i18n="fireBtn">
+              FIRE
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side Telemetry & Controls Guide -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <h2 data-i18n="hTelemetry">Flight Telemetry</h2>
+          <dl class="telemetry-grid">
+            <div class="stat-item">
+              <dt data-i18n="dtStatus">Status</dt>
+              <dd id="stat-state">GAME OVER</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtMode">Mode</dt>
+              <dd id="stat-variation">1P (Game 1)</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtPilot">Active Pilot</dt>
+              <dd id="stat-player">Player 1</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtLevel">Section / Block</dt>
+              <dd id="stat-level">Sec 1 (Blk 1/16)</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtLives">Reserve Jets</dt>
+              <dd id="stat-lives">0 (3-Life)</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtFuel">Fuel Level</dt>
+              <dd id="stat-fuel">100%</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtP1">P1 Score</dt>
+              <dd id="stat-score1">1</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtP2">P2 Score</dt>
+              <dd id="stat-score2">0</dd>
+            </div>
+            <div class="stat-item">
+              <dt data-i18n="dtMissile">Missile Guidance</dt>
+              <dd id="stat-missile-mode">B (Guided)</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="panel-card">
+          <h2 data-i18n="hControls">Controls</h2>
+          <div class="controls-table" role="table" aria-label="Keyboard Shortcuts">
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>R</kbd> <kbd>F2</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlReset">Start / Reset Game</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>Space</kbd> <kbd>Z</kbd> <kbd>Enter</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlFire">Launch Jet / Fire Missile</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlSteer">Steer Left / Right</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>W</kbd> <kbd>S</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlSpeed">Accelerate / Slow Down</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>L</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlLives">Toggle 3 Lives / 30 Lives Mode</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>G</kbd> <kbd>F1</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlSelect">Switch 1P / 2P Alternating</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>T</kbd> <kbd>F</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlDiff">Guided (B) / Straight (A) Missile</div>
+            </div>
+            <div class="ctrl-row" role="row">
+              <div class="ctrl-keys" role="cell"><kbd>B</kbd> · <kbd>P</kbd> · <kbd>M</kbd> · <kbd>X</kbd></div>
+              <div class="ctrl-desc" role="cell" data-i18n="ctrlMisc">B&amp;W · Pause · Mute · Fullscreen</div>
+            </div>
+          </div>
+
+          <h2 class="sub-heading" data-i18n="hScoring">Target Scoring</h2>
+          <div class="scoring-grid">
+            <div class="score-badge">
+              <span class="target-name" data-i18n="tShip">Tanker Ship</span>
+              <strong class="target-pts" data-i18n="p30">30 PTS</strong>
+            </div>
+            <div class="score-badge">
+              <span class="target-name" data-i18n="tHeli">Helicopter</span>
+              <strong class="target-pts" data-i18n="p60">60 PTS</strong>
+            </div>
+            <div class="score-badge">
+              <span class="target-name" data-i18n="tFuel">Fuel Depot</span>
+              <strong class="target-pts" data-i18n="p80">80 PTS</strong>
+            </div>
+            <div class="score-badge">
+              <span class="target-name" data-i18n="tJet">Enemy Jet</span>
+              <strong class="target-pts" data-i18n="p100">100 PTS</strong>
+            </div>
+            <div class="score-badge">
+              <span class="target-name" data-i18n="tBridge">Checkpoint Bridge</span>
+              <strong class="target-pts" data-i18n="p500">500 PTS</strong>
+            </div>
+            <div class="score-badge highlight-badge">
+              <span class="target-name" data-i18n="tBonus">Bonus Jet</span>
+              <strong class="target-pts" data-i18n="p10k">Every 10,000</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

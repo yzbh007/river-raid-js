@@ -1,0 +1,7 @@
+# 排除外部参考资料与原版 ROM（版权原因不随仓库分发）
+reference/
+
+# 常见系统与环境文件
+node_modules/
+.DS_Store
+Thumbs.db
